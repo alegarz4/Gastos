@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f766e">
+  <title>Mis Tarjetas</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <p class="kicker">Control simple</p>
+        <h1>Mis tarjetas</h1>
+        <p class="version">App instalable</p>
+      </div>
+      <div class="header-actions">
+        <button id="installBtn" type="button" hidden>Instalar app</button>
+        <button id="calendarBtn" type="button">Exportar a Calendar</button>
+        <button id="resetBtn" class="secondary" type="button">Restaurar</button>
+      </div>
+    </header>
+
+    <section class="summary">
+      <article class="metric red">
+        <span>Total que debo</span>
+        <strong id="totalDebt">$0</strong>
+      </article>
+      <article class="metric">
+        <span>Proximo pago</span>
+        <strong id="nextPayment">-</strong>
+      </article>
+      <article class="metric">
+        <span>Credito disponible</span>
+        <strong id="availableCredit">$0</strong>
+      </article>
+      <article class="metric green">
+        <span>Tarjetas al corriente</span>
+        <strong id="okCards">0</strong>
+      </article>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" type="button" data-view="tarjetas">Tarjetas</button>
+      <button class="tab" type="button" data-view="gasto">Registrar gasto</button>
+      <button class="tab" type="button" data-view="pago">Registrar pago</button>
+      <button class="tab" type="button" data-view="historial">Historial</button>
+    </nav>
+
+    <section class="view active" data-panel="tarjetas">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Lo importante</p>
+            <h2>Cuanto debo por tarjeta</h2>
+          </div>
+          <button id="addCardBtn" type="button">Agregar tarjeta</button>
+        </div>
+        <div id="cards" class="cards"></div>
+      </section>
+    </section>
+
+    <section class="view" data-panel="gasto">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Aumenta deuda</p>
+            <h2>Registrar gasto</h2>
+          </div>
+        </div>
+        <form id="expenseForm" class="form">
+          <div class="grid-3">
+            <label>Fecha <input name="date" type="date" required></label>
+            <label>Tarjeta <select name="cardId" required></select></label>
+            <label>Monto <input name="amount" type="number" step="0.01" min="0.01" required></label>
+          </div>
+          <label>En que gaste <input name="concept" placeholder="Ej. despensa, gasolina, comida" required></label>
+          <button type="submit">Guardar gasto</button>
+        </form>
+      </section>
+    </section>
+
+    <section class="view" data-panel="pago">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Disminuye deuda</p>
+            <h2>Registrar pago</h2>
+          </div>
+        </div>
+        <form id="paymentForm" class="form">
+          <div class="grid-3">
+            <label>Fecha <input name="date" type="date" required></label>
+            <label>Tarjeta <select name="cardId" required></select></label>
+            <label>
+              Tipo
+              <select name="type">
+                <option value="noInterest">Para no generar intereses</option>
+                <option value="minimum">Pago minimo</option>
+                <option value="other">Otro monto</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid-2">
+            <label>Monto <input name="amount" type="number" step="0.01" min="0.01" required></label>
+            <label>Nota <input name="concept" placeholder="Ej. pago desde nomina"></label>
+          </div>
+          <button type="submit">Guardar pago</button>
+        </form>
+      </section>
+    </section>
+
+    <section class="view" data-panel="historial">
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Movimientos</p>
+            <h2>Gastos y pagos registrados</h2>
+          </div>
+        </div>
+        <div id="history" class="list"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="cardDialog">
+    <form id="cardForm" method="dialog" class="form">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">Tarjeta</p>
+          <h2 id="cardTitle">Editar tarjeta</h2>
+        </div>
+        <button class="secondary" value="cancel" type="submit">Cerrar</button>
+      </div>
+      <input name="id" type="hidden">
+      <label>Nombre <input name="name" required></label>
+      <div class="grid-2">
+        <label>Saldo actual que debo <input name="debt" type="number" step="0.01" min="0"></label>
+        <label>Limite de credito <input name="limit" type="number" step="0.01" min="0"></label>
+      </div>
+      <div class="grid-2">
+        <label>Dia de corte <input name="cutDay" type="number" min="1" max="31"></label>
+        <label>Dia de pago <input name="payDay" type="number" min="1" max="31"></label>
+      </div>
+      <div class="grid-2">
+        <label>Pago minimo <input name="minimumPayment" type="number" step="0.01" min="0"></label>
+        <label>Para no generar intereses <input name="noInterestPayment" type="number" step="0.01" min="0"></label>
+      </div>
+      <menu>
+        <button id="deleteCardBtn" class="danger" type="button">Eliminar</button>
+        <button class="secondary" value="cancel" type="submit">Cancelar</button>
+        <button value="default" type="submit">Guardar</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
